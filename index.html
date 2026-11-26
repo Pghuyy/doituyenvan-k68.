@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e7f8f3">
+<title>Đội tuyển Văn 10 — THPT Hòn Gai</title>
+<link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">文</div>
+      <div>
+        <b id="teamNameTop">Đội tuyển Văn 10 — THPT Hòn Gai</b>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon" id="historyBtn" aria-label="Lịch sử điểm danh">
+        🕒 <span class="icon-badge" id="historyBadge" hidden>0</span>
+      </button>
+      <button type="button" class="icon" id="theme" aria-label="Đổi giao diện sáng/tối">☾</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-top">
+      <div class="hero-meta">
+        <div class="eyebrow" id="date"></div>
+        <span class="session-tag" id="heroYearTag"></span>
+        <span class="session-tag" id="heroSessionTag" hidden></span>
+      </div>
+      <button type="button" class="btn sm" id="editTeamInfo" aria-label="Sửa thông tin đội tuyển">✎ Sửa</button>
+    </div>
+    <h1 id="teamTitle">Đội tuyển Văn 10 — THPT Hòn Gai</h1>
+    <div class="stats">
+      <button type="button" class="stat" id="statPresentBtn" aria-label="Lọc danh sách có mặt">
+        <strong id="p">0</strong>
+        <span>✓ Có mặt</span>
+      </button>
+      <button type="button" class="stat" id="statAbsentBtn" aria-label="Lọc danh sách vắng">
+        <strong id="a">0</strong>
+        <span>✕ Vắng</span>
+      </button>
+      <button type="button" class="stat" id="statPendingBtn" aria-label="Lọc danh sách chưa điểm danh">
+        <strong id="u">0</strong>
+        <span>○ Chưa điểm danh</span>
+      </button>
+    </div>
+    <div class="progress">
+      <div class="pl"><span>Tiến độ</span><span id="pt">0/0 (0%)</span></div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+    </div>
+  </section>
+
+  <section class="team-edit" id="teamEdit" hidden>
+    <div class="edit-grid">
+      <div>
+        <label class="field-label" for="topTeamName">Tên đội tuyển</label>
+        <input class="input" id="topTeamName" autocomplete="off">
+      </div>
+      <div>
+        <label class="field-label" for="topSchoolYear">Năm học</label>
+        <input class="input" id="topSchoolYear" placeholder="2026–2027" autocomplete="off">
+      </div>
+      <div>
+        <label class="field-label" for="topSessionLabel">Buổi / Ghi chú</label>
+        <input class="input" id="topSessionLabel" placeholder="Ví dụ: Chiều T3" autocomplete="off">
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="cancelTopEdit">Hủy</button>
+      <button type="button" class="btn primary" id="saveTopEdit">✓ Lưu thay đổi</button>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button type="button" class="btn primary" id="all">✓ Tất cả có mặt</button>
+    <button type="button" class="btn" id="reportBtn">▣ Báo cáo</button>
+    <button type="button" class="btn manage" id="manage">👥 Quản lý thành viên</button>
+    <button type="button" class="btn" id="reset">↺ Đặt lại</button>
+  </div>
+
+  <div class="search-row">
+    <div class="search">
+      <i aria-hidden="true">⌕</i>
+      <input id="search" placeholder="Tìm theo tên, lớp hoặc lí do..." aria-label="Tìm kiếm thành viên" autocomplete="off">
+      <button type="button" class="search-clear" id="searchClear" hidden aria-label="Xóa tìm kiếm">×</button>
+    </div>
+    <select id="classFilter" class="class-select" hidden aria-label="Lọc theo lớp"></select>
+  </div>
+
+  <div class="filter-bar" id="filterBar" role="group" aria-label="Lọc theo trạng thái điểm danh"></div>
+
+  <main class="list" id="list"></main>
+  <section class="report" id="report" hidden></section>
+</div>
+
+<!-- Modal Quản lý thành viên -->
+<div class="backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="sheet">
+    <div class="sheethead">
+      <div>
+        <h2 id="modalTitle">👥 Quản lý thành viên</h2>
+        <p>Thêm từng người, dán danh sách từ Excel/Sheets, chỉnh sửa hoặc sao lưu dữ liệu.</p>
+      </div>
+      <button type="button" class="close" id="close" aria-label="Đóng quản lý thành viên">✕</button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" id="singleTab" role="tab">＋ Thêm lẻ</button>
+      <button type="button" class="tab" id="bulkTab" role="tab">▤ Dán nhiều</button>
+      <button type="button" class="tab" id="backupTab" role="tab">⇄ Sao lưu</button>
+    </div>
+
+    <div id="singlePanel">
+      <div class="input-grid-2">
+        <div>
+          <label class="field-label" for="singleName">Họ và tên *</label>
+          <input class="input" id="singleName" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off">
+        </div>
+        <div>
+          <label class="field-label" for="singleClass">Lớp (tuỳ chọn)</label>
+          <input class="input" id="singleClass" placeholder="Ví dụ: 10B4" autocomplete="off">
+        </div>
+        <div>
+          <label class="field-label" for="singleDob">Ngày sinh (tuỳ chọn)</label>
+          <input class="input" id="singleDob" placeholder="Ví dụ: 15/08/2011" autocomplete="off">
+        </div>
+        <div>
+          <label class="field-label" for="singlePhone">SĐT (tuỳ chọn)</label>
+          <input class="input" id="singlePhone" placeholder="Ví dụ: 0912345678" autocomplete="off">
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="btn" id="close2">Đóng</button>
+        <button type="button" class="btn primary" id="addOne">＋ Thêm thành viên</button>
+      </div>
+    </div>
+
+    <div id="bulkPanel" hidden>
+      <label class="field-label" for="bulk">Dán danh sách từ Excel / Google Sheets / Word</label>
+      <textarea class="bulk-area" id="bulk" placeholder="Nguyễn Văn A&#10;Trần Thị B&#9;10B4&#10;Phùng Gia Huy 04/01/2011 10B4 0819572314"></textarea>
+      <div class="hint">Tự tách Tên, Ngày sinh, Lớp và SĐT (kể cả khi copy dính khoảng trắng hoặc xuống dòng). Trên thẻ chỉ hiện Tên &amp; Lớp.</div>
+      <div class="sheet-actions">
+        <button type="button" class="btn" id="close3">Đóng</button>
+        <button type="button" class="btn primary" id="addBulk">＋ Thêm vào đội tuyển</button>
+      </div>
+    </div>
+
+    <div id="backupPanel" hidden>
+      <div class="section-note">Xuất hoặc nhập toàn bộ danh sách, trạng thái điểm danh và lịch sử dưới dạng file <code>.json</code>.</div>
+      <div class="sheet-actions">
+        <button type="button" class="btn primary" id="exportJsonBtn">⬇ Tải file sao lưu (.json)</button>
+        <label class="btn" for="importJsonInput" style="margin:0">⬆ Nhập từ file (.json)</label>
+        <input type="file" id="importJsonInput" accept="application/json,.json" hidden>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="btn" id="close4" style="grid-column:1/-1">Đóng</button>
+      </div>
+    </div>
+
+    <div class="member-list-head">
+      <span id="memberCountLabel">Danh sách hiện tại (0)</span>
+      <button type="button" class="btn sm danger" id="clearAllMembersBtn" hidden>Xóa tất cả</button>
+    </div>
+    <div class="member-scroll" id="members"></div>
+  </div>
+</div>
+
+<!-- Modal Lịch sử điểm danh -->
+<div class="backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+  <div class="sheet">
+    <div class="sheethead">
+      <div>
+        <h2 id="historyTitle">🕒 Lịch sử các buổi điểm danh</h2>
+        <p>Lưu kết quả từng buổi để tra cứu lại danh sách vắng, lí do nghỉ hoặc khôi phục nhanh.</p>
+      </div>
+      <button type="button" class="close" id="historyClose" aria-label="Đóng lịch sử">✕</button>
+    </div>
+    <div class="sheet-actions" style="margin-top:0">
+      <button type="button" class="btn primary" id="historySaveNow" style="grid-column:1/-1">💾 Lưu trạng thái buổi hiện tại vào lịch sử</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<!-- Modal Xác nhận -->
+<div class="backdrop center" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="dialog-card">
+    <h3 id="confirmTitle">Xác nhận</h3>
+    <p id="confirmMessage"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="confirmCancel">Hủy</button>
+      <button type="button" class="btn danger" id="confirmOk">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./vendor/d3/d3.min.js"></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

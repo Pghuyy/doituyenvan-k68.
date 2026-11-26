@@ -1,0 +1,16 @@
+{
+  "name": "doituyenvan",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check src/main.js && node --check src/components/trendChart.js && node --check src/utils/attendance.js && node --check src/utils/storage.js",
+    "lint": "node --check server.js && node --check src/main.js && node --check src/components/trendChart.js && node --check src/utils/attendance.js && node --check src/utils/storage.js"
+  },
+  "dependencies": {
+    "d3": "^7.9.2",
+    "express": "^4.21.2"
+  }
+}
